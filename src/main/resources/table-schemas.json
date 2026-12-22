@@ -1,0 +1,148 @@
+{
+  "tables": [
+    {
+      "name": "users",
+      "description": "Contains user account information",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "description": "Primary key, auto-incrementing user ID"
+        },
+        {
+          "name": "username",
+          "type": "VARCHAR(50)",
+          "description": "Unique username"
+        },
+        {
+          "name": "email",
+          "type": "VARCHAR(100)",
+          "description": "User email address"
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "description": "Account creation timestamp"
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(20)",
+          "description": "Account status: active, inactive, suspended"
+        }
+      ],
+      "primaryKey": "id"
+    },
+    {
+      "name": "orders",
+      "description": "Contains customer order records",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "description": "Primary key, order ID"
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "description": "Foreign key referencing users.id"
+        },
+        {
+          "name": "order_date",
+          "type": "TIMESTAMP",
+          "description": "When the order was placed"
+        },
+        {
+          "name": "total_amount",
+          "type": "DECIMAL(10,2)",
+          "description": "Total order amount in USD"
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(20)",
+          "description": "Order status: pending, shipped, delivered, cancelled"
+        }
+      ],
+      "primaryKey": "id",
+      "foreignKeys": [
+        {
+          "column": "user_id",
+          "references": "users(id)"
+        }
+      ]
+    },
+    {
+      "name": "products",
+      "description": "Product catalog information",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "description": "Primary key, product ID"
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(200)",
+          "description": "Product name"
+        },
+        {
+          "name": "category",
+          "type": "VARCHAR(50)",
+          "description": "Product category"
+        },
+        {
+          "name": "price",
+          "type": "DECIMAL(10,2)",
+          "description": "Product price in USD"
+        },
+        {
+          "name": "stock_quantity",
+          "type": "INTEGER",
+          "description": "Available stock quantity"
+        }
+      ],
+      "primaryKey": "id"
+    },
+    {
+      "name": "order_items",
+      "description": "Line items for each order",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "description": "Primary key"
+        },
+        {
+          "name": "order_id",
+          "type": "INTEGER",
+          "description": "Foreign key referencing orders.id"
+        },
+        {
+          "name": "product_id",
+          "type": "INTEGER",
+          "description": "Foreign key referencing products.id"
+        },
+        {
+          "name": "quantity",
+          "type": "INTEGER",
+          "description": "Quantity ordered"
+        },
+        {
+          "name": "unit_price",
+          "type": "DECIMAL(10,2)",
+          "description": "Price per unit at time of order"
+        }
+      ],
+      "primaryKey": "id",
+      "foreignKeys": [
+        {
+          "column": "order_id",
+          "references": "orders(id)"
+        },
+        {
+          "column": "product_id",
+          "references": "products(id)"
+        }
+      ]
+    }
+  ]
+}

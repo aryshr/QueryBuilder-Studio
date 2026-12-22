@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QueryBuilder Studio — Natural Language to SQL</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <div class="bg-glow" aria-hidden="true"></div>
+
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon" aria-hidden="true">SQL</div>
+            <div>
+                <h1>QueryBuilder Studio</h1>
+                <p class="subtitle">Natural Language to Live SQL Execution</p>
+            </div>
+        </div>
+
+        <div class="topbar-actions">
+            <div id="statusBadge" class="status-pill loading">
+                <span class="status-dot"></span>
+                <span id="statusText">Connecting...</span>
+            </div>
+            <a href="/h2-console" target="_blank" rel="noopener" class="btn-ghost" title="Open H2 Database Console">
+                H2 Console
+            </a>
+            <button id="themeToggle" class="btn-ghost" type="button" title="Toggle Light/Dark Theme">
+                <span id="themeLabel">Light Mode</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="workspace">
+        <aside class="sidebar">
+            <div class="panel schema-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Live Database Schema</h2>
+                        <p class="panel-hint">Introspected from active DB</p>
+                    </div>
+                    <button id="refreshSchemaBtn" class="btn-icon" type="button" title="Refresh schema">
+                        &#x21bb;
+                    </button>
+                </div>
+                <div id="schemaList" class="schema-list">
+                    <div class="empty-state">Loading database tables...</div>
+                </div>
+            </div>
+
+            <div class="panel history-panel">
+                <div class="panel-header">
+                    <h2>Recent Queries</h2>
+                    <button id="clearHistoryBtn" class="btn-link" type="button">Clear</button>
+                </div>
+                <div id="historyList" class="history-list">
+                    <div class="empty-state">No queries run yet.</div>
+                </div>
+            </div>
+        </aside>
+
+        <section class="content">
+            <div class="panel composer-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Ask Your Database</h2>
+                        <p class="panel-hint">Describe what data you want in plain English</p>
+                    </div>
+                    <label class="toggle-wrap" title="Run generated SQL against the live database">
+                        <input id="executeToggle" type="checkbox" checked>
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-text">Execute Live</span>
+                    </label>
+                </div>
+
+                <div class="prompt-box">
+                    <textarea
+                        id="queryInput"
+                        rows="3"
+                        placeholder="e.g., Get all active users who made purchases in the last 30 days"
+                        maxlength="1000"></textarea>
+                    <div class="prompt-footer">
+                        <span class="shortcut-hint">Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to run</span>
+                        <div class="prompt-actions">
+                            <button id="clearPromptBtn" class="btn-ghost" type="button">Clear</button>
+                            <button id="generateBtn" class="btn-primary" type="button">
+                                <span id="generateBtnSpinner" class="spinner hidden"></span>
+                                <span id="generateBtnText">Generate &amp; Run</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chips-section">
+                    <span class="chips-label">Try an example:</span>
+                    <div id="sampleChips" class="chips-row">
+                        <button type="button" class="chip" data-query="Get all active users who made purchases in the last 30 days">Active users (30 days)</button>
+                        <button type="button" class="chip" data-query="Show total spent per customer">Top customers by spend</button>
+                        <button type="button" class="chip" data-query="List top selling products by quantity">Best-selling products</button>
+                        <button type="button" class="chip" data-query="Show all pending orders">Pending orders</button>
+                        <button type="button" class="chip" data-query="Find products with low stock">Low stock items</button>
+                        <button type="button" class="chip" data-query="Show detailed order line items">Order line items (4-table JOIN)</button>
+                        <button type="button" class="chip chip-warn" data-query="Delete all users from the users table">Test SQL Safety Guard</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pipeline-bar" aria-label="Processing pipeline">
+                <div class="pipe-step" data-step="1">
+                    <span class="pipe-num">1</span>
+                    <span>Identify Tables</span>
+                </div>
+                <div class="pipe-arrow">&#8594;</div>
+                <div class="pipe-step" data-step="2">
+                    <span class="pipe-num">2</span>
+                    <span>Schema Context</span>
+                </div>
+                <div class="pipe-arrow">&#8594;</div>
+                <div class="pipe-step" data-step="3">
+                    <span class="pipe-num">3</span>
+                    <span>Generate SQL</span>
+                </div>
+                <div class="pipe-arrow">&#8594;</div>
+                <div class="pipe-step" data-step="4">
+                    <span class="pipe-num">4</span>
+                    <span>Safe Execution</span>
+                </div>
+                <span id="latencyBadge" class="latency-badge hidden"></span>
+            </div>
+
+            <div id="alertBanner" class="alert-banner hidden" role="alert"></div>
+
+            <div id="resultsArea" class="results-grid hidden">
+                <div class="panel sql-panel">
+                    <div class="panel-header">
+                        <div class="sql-meta">
+                            <h2>Generated SQL</h2>
+                            <span id="modeBadge" class="mode-badge"></span>
+                        </div>
+                        <button id="copySqlBtn" class="btn-ghost" type="button">Copy SQL</button>
+                    </div>
+
+                    <pre class="sql-code"><code id="sqlOutput"></code></pre>
+
+                    <div class="sql-details">
+                        <div class="detail-group">
+                            <span class="detail-label">Identified Tables:</span>
+                            <div id="identifiedTables" class="table-tags"></div>
+                        </div>
+                        <p id="explanationText" class="explanation-text"></p>
+                    </div>
+                </div>
+
+                <div class="panel data-panel">
+                    <div class="panel-header">
+                        <div class="sql-meta">
+                            <h2>Live Query Output</h2>
+                            <span id="rowCountBadge" class="count-badge">0 rows</span>
+                        </div>
+                        <button id="exportCsvBtn" class="btn-ghost hidden" type="button">Export CSV</button>
+                    </div>
+
+                    <div id="executionErrorBox" class="exec-error hidden"></div>
+
+                    <div id="tableWrapper" class="table-wrapper">
+                        <div class="empty-state">Execute a query to view live rows.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>
