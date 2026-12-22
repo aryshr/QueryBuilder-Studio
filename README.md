@@ -4,6 +4,14 @@ A Spring Boot web application (**QueryBuilder Studio**) that turns natural-langu
 
 Given a plain-English request, the service first identifies relevant database tables, builds a focused schema context (introspected from the live database and enriched with `table-schemas.json`), generates a read-only SQL query (with automatic offline fallback if OpenAI is unavailable or unconfigured), validates it for safety, and returns both the generated SQL and live query results.
 
+### Home Page
+<img width="800" height="400" alt="Screenshot 2026-12-17 231606" src="https://github.com/user-attachments/assets/3cdb0f91-6c95-422d-b911-a860a45f1baa" />
+<img width="800" height="400" alt="Screenshot 2026-12-17 232226" src="https://github.com/user-attachments/assets/e7d58929-8726-4ee1-af2e-e5afab606110" />
+
+### H2 Console
+<img width="800" height="400" alt="Screenshot 2026-12-17 233414" src="https://github.com/user-attachments/assets/5d60b20f-62c6-4182-98f4-b06d7bdec607" />
+
+
 ## Features
 
 - **Text-to-SQL** generation from natural-language input (`POST /v1/query/generate`)
